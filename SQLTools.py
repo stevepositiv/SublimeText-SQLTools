@@ -10,11 +10,11 @@ import sublime
 from Default.paragraph import expand_to_paragraph
 from sublime_plugin import EventListener, TextCommand, WindowCommand
 
+from .SQLTools_Settings import Settings, Storage
 from .SQLToolsAPI import Utils
 from .SQLToolsAPI.Completion import Completion
 from .SQLToolsAPI.Connection import Connection
 from .SQLToolsAPI.History import History
-from .SQLToolsAPI.Storage import Settings, Storage
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
 SYNTAX_PLAIN_TEXT = 'Packages/Text/Plain text.tmLanguage'
@@ -62,7 +62,7 @@ def startPlugin():
     global settingsStore, queriesStore, connectionsStore, historyStore
 
     USER_FOLDER = getSublimeUserFolder()
-    DEFAULT_FOLDER = os.path.dirname(__file__)
+    DEFAULT_FOLDER = os.path.join(os.path.dirname(__file__), 'resources')
 
     SETTINGS_FILENAME            = os.path.join(USER_FOLDER, SQLTOOLS_SETTINGS_FILE)
     SETTINGS_FILENAME_DEFAULT    = os.path.join(DEFAULT_FOLDER, SQLTOOLS_SETTINGS_FILE)
@@ -827,7 +827,7 @@ def reload():
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI"])
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Utils"])
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Completion"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Storage"])
+        imp.reload(sys.modules[__package__ + ".SQLTools_Settings"])
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI.History"])
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Command"])
         imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Connection"])

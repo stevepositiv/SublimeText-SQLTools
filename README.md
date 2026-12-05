@@ -1,6 +1,12 @@
 ![SQLTools](https://github.com/mtxr/SQLTools/raw/images/icon.png?raw=true) SQLTools
 ===============
 
+> As of 12/2026, I'm trying bring some life into this Plugin again.
+> I won't be able to handle Issues and PRs for now, but if I can get to grips with this,
+> I will make both available.             Steve
+>
+> Original Message from the Plugin Author:
+
 > Looking for maintainers! I'm currently using VSCode as my editor, so I'm not actively maintaining this project anymore.
 >
 > If you are interested in maintaining this project, contact me.
@@ -80,5 +86,16 @@ This project exists thanks to all the people who [contribute](https://github.com
 Documentation: [https://code.mteixeira.dev/SublimeText-SQLTools/](https://code.mteixeira.dev/SublimeText-SQLTools/)
 
 
+#### Vendored:
+sqlparse 0.6.1 - under BSD-3-Clause License
+Source: https://pypi.org/project/sqlparse/0.6.1/
+0.6.1 is the final upstream release; the project is no longer maintained.
+
+**Local changes**
+
+- All `from sqlparse... import` statements rewritten to relative imports, so the
+  package works as `SQLToolsAPI.sqlparse` without touching `sys.path`.
+- Removed the command-line interface (`cli.py`, `__main__.py`) and its import and
+  `__all__` entry in `__init__.py`.
 
 

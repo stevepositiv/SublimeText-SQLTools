@@ -1,0 +1,63 @@
+[project]
+name = "SQLTools"
+version = "0.9.12"
+description = "Your swiss knife SQL for Sublime Text."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.14"
+# dependencies = ["sqlparse>=0.6.1"]
+
+# Development only: Sublime never uses these. `uv sync` installs them into .venv/
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "sublime-text-stubs==4213.1",
+]
+
+[tool.uv]
+package = false  # a Sublime package, not an installable Python package
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = [
+    "SQLToolsAPI/sqlparse",  # Vendored
+    ".sublime",  # Sublime's own packages, for pyright
+]
+cache-dir = ".cache/ruff"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+
+[tool.ruff.lint.per-file-ignores]
+# the SQLToolsAPI module cache is purged before importing it, see the top of the file
+"SQLTools.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["SQLToolsAPI"]
+# `sublime` and `sublime_plugin` are provided by the Sublime Text plugin host
+known-third-party = ["sublime", "sublime_plugin"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.pyright]
+reportMissingModuleSource = "none" 
+venvPath = "."
+venv = ".venv"
+
+
+# dummy/note
+[tool.bumpversion]
+current_version = "0.9.12"
+files           = "SQLTools.py"
+tag             = "True"
+commit          = "True"

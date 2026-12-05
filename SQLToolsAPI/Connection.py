@@ -3,10 +3,9 @@ import logging
 import shlex
 import shutil
 
-import sqlparse
-
 from . import Command as C
 from . import Utils as U
+from . import sqlparse
 
 logger = logging.getLogger(__name__)
 

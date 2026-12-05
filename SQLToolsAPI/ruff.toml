@@ -1,0 +1,12 @@
+# SQLToolsAPI is the Sublime-independent core: no Sublime imports allowed here.
+# Sublime-specific code belongs in the top-level plugin files.
+extend = "../pyproject.toml"
+cache-dir = "../.cache/ruff"  # not inherited via extend when run from this folder
+
+[lint]
+extend-select = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"sublime".msg = "SQLToolsAPI must stay Sublime-independent"
+"sublime_plugin".msg = "SQLToolsAPI must stay Sublime-independent"
+"Default".msg = "SQLToolsAPI must stay Sublime-independent"

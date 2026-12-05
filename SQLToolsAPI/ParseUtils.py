@@ -1,15 +1,9 @@
 import itertools
-import os
-import sys
 from collections import namedtuple
 
-dirpath = os.path.join(os.path.dirname(__file__), 'lib')
-if dirpath not in sys.path:
-    sys.path.append(dirpath)
-
-import sqlparse
-from sqlparse.sql import Function, Identifier, IdentifierList
-from sqlparse.tokens import DML, Keyword
+from . import sqlparse
+from .sqlparse.sql import Function, Identifier, IdentifierList
+from .sqlparse.tokens import DML, Keyword
 
 
 class Reference(namedtuple('Reference', ['schema', 'name', 'alias', 'is_function'])):
