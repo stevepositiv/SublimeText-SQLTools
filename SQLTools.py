@@ -1,20 +1,20 @@
 __version__ = "v0.9.12"
 
-import sys
+import logging
 import os
 import re
-import logging
+import sys
 from collections import OrderedDict
 
 import sublime
-from sublime_plugin import WindowCommand, EventListener, TextCommand
 from Default.paragraph import expand_to_paragraph
+from sublime_plugin import EventListener, TextCommand, WindowCommand
 
 from .SQLToolsAPI import Utils
-from .SQLToolsAPI.Storage import Storage, Settings
+from .SQLToolsAPI.Completion import Completion
 from .SQLToolsAPI.Connection import Connection
 from .SQLToolsAPI.History import History
-from .SQLToolsAPI.Completion import Completion
+from .SQLToolsAPI.Storage import Settings, Storage
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
 SYNTAX_PLAIN_TEXT = 'Packages/Text/Plain text.tmLanguage'
@@ -73,15 +73,15 @@ def startPlugin():
 
     try:
         settingsStore = Settings(SETTINGS_FILENAME, default=SETTINGS_FILENAME_DEFAULT)
-    except Exception as e:
-        msg = '{0}: Failed to parse {1} file'.format(__package__, SQLTOOLS_SETTINGS_FILE)
+    except Exception:
+        msg = f'{__package__}: Failed to parse {SQLTOOLS_SETTINGS_FILE} file'
         logging.exception(msg)
         Window().status_message(msg)
 
     try:
         connectionsStore = Settings(CONNECTIONS_FILENAME, default=CONNECTIONS_FILENAME_DEFAULT)
-    except Exception as e:
-        msg = '{0}: Failed to parse {1} file'.format(__package__, SQLTOOLS_CONNECTIONS_FILE)
+    except Exception:
+        msg = f'{__package__}: Failed to parse {SQLTOOLS_CONNECTIONS_FILE} file'
         logging.exception(msg)
         Window().status_message(msg)
 
@@ -332,7 +332,7 @@ class ST(EventListener):
 
         promptKeys = [key for key, value in config.items() if value is None]
         promptDict = {}
-        logger.info('[setConnection] prompt keys {}'.format(promptKeys))
+        logger.info(f'[setConnection] prompt keys {promptKeys}')
 
         def mergeConfig(config, promptedKeys=None):
             merged = config.copy()
@@ -371,7 +371,7 @@ class ST(EventListener):
             if not promptKeys:
                 merged = mergeConfig(config, promptDict)
                 createConnection(connectionName, merged, settings, callback)
-            key = promptKeys.pop();
+            key = promptKeys.pop()
             Window().show_input_panel(
                     'Connection ' + key,
                     '',
@@ -403,7 +403,7 @@ class ST(EventListener):
             ST.tables = tables
             nonlocal objectsLoaded
             objectsLoaded += 1
-            logger.info('loaded tables : "{0}"'.format(tables))
+            logger.info(f'loaded tables : "{tables}"')
             if objectsLoaded == 3:
                 afterAllDataHasLoaded()
 
@@ -411,7 +411,7 @@ class ST(EventListener):
             ST.columns = columns
             nonlocal objectsLoaded
             objectsLoaded += 1
-            logger.info('loaded columns : "{0}"'.format(columns))
+            logger.info(f'loaded columns : "{columns}"')
             if objectsLoaded == 3:
                 afterAllDataHasLoaded()
 
@@ -419,7 +419,7 @@ class ST(EventListener):
             ST.functions = functions
             nonlocal objectsLoaded
             objectsLoaded += 1
-            logger.info('loaded functions: "{0}"'.format(functions))
+            logger.info(f'loaded functions: "{functions}"')
             if objectsLoaded == 3:
                 logger.info('all objects loaded')
                 afterAllDataHasLoaded()
@@ -461,7 +461,7 @@ class ST(EventListener):
                 return
             connectionName = menuItemsList[index][0]
             ST.setConnection(connectionName, callback)
-            logger.info('Connection "{0}" selected'.format(connectionName))
+            logger.info(f'Connection "{connectionName}" selected')
 
         menu = connectionMenuList(ST.connectionDict)
         # show pannel with callback above
@@ -485,7 +485,7 @@ class ST(EventListener):
 
     @staticmethod
     def showQuickPanelWithSelection(arrayOfValues, callback):
-        w = Window();
+        w = Window()
         view = w.active_view()
         selection = view.sel()[0]
 
@@ -547,7 +547,7 @@ class ST(EventListener):
         lineStartToLocation = sublime.Region(lineStartPoint, currentPoint)
         try:
             lineStr = view.substr(lineStartToLocation)
-            prefix = re.split('[^`\"\w.\$]+', lineStr).pop()
+            prefix = re.split('[^`\"\\w.\\$]+', lineStr).pop()
         except Exception as e:
             logger.debug(e)
 
@@ -601,7 +601,7 @@ class StShowRecords(WindowCommand):
                 return None
             Window().status_message(MESSAGE_RUNNING_CMD)
             tableName = ST.tables[index]
-            prependText = 'Table "{tableName}"\n'.format(tableName=tableName)
+            prependText = f'Table "{tableName}"\n'
             return ST.conn.getTableRecords(
                 tableName,
                 createOutput(prependText=prependText))
@@ -714,7 +714,7 @@ class StFormatAll(TextCommand):
 class StVersion(WindowCommand):
     @staticmethod
     def run():
-        sublime.message_dialog('Using {0} {1}'.format(__package__, __version__))
+        sublime.message_dialog(f'Using {__package__} {__version__}')
 
 
 class StHistory(WindowCommand):
@@ -766,7 +766,7 @@ class StListQueries(WindowCommand):
 
         def cb(index):
             if index < 0:
-                return None
+                return
 
             alias, query = options[index]
             if mode == "run":
@@ -846,9 +846,9 @@ def plugin_loaded():
         from package_control import events
 
         if events.install(__name__):
-            logger.info('Installed %s!' % events.install(__name__))
+            logger.info(f'Installed {events.install(__name__)}!')
         elif events.post_upgrade(__name__):
-            logger.info('Upgraded to %s!' % events.post_upgrade(__name__))
+            logger.info(f'Upgraded to {events.post_upgrade(__name__)}!')
             sublime.message_dialog(('{0} was upgraded.' +
                                     'If you have any problem,' +
                                     'just restart your Sublime Text.'

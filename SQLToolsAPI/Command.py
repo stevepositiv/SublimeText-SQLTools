@@ -1,14 +1,13 @@
+import logging
 import os
 import signal
 import subprocess
 import time
-import logging
-
 from threading import Thread, Timer
 
 logger = logging.getLogger(__name__)
 
-class Command(object):
+class Command:
     timeout = 15
 
     def __init__(self, args, env, callback, query=None, encoding='utf-8',
@@ -111,20 +110,19 @@ class Command(object):
             formattedQueryInfo = self._formatShowQuery(self.query, queryTimerStart, queryTimerEnd)
             queryPlacement = self.options['show_query']
             if queryPlacement == 'top':
-                resultString = "{0}\n{1}".format(formattedQueryInfo, resultString)
+                resultString = f"{formattedQueryInfo}\n{resultString}"
             elif queryPlacement == 'bottom':
-                resultString = "{0}{1}\n".format(resultString, formattedQueryInfo)
+                resultString = f"{resultString}{formattedQueryInfo}\n"
 
         self.callback(resultString)
 
     @staticmethod
     def _formatShowQuery(query, queryTimeStart, queryTimeEnd):
-        resultInfo = "/*\n-- Executed querie(s) at {0} took {1:.3f} s --".format(
+        resultInfo = "/*\n-- Executed querie(s) at {} took {:.3f} s --".format(
             str(time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(queryTimeStart))),
             (queryTimeEnd - queryTimeStart))
         resultLine = "-" * (len(resultInfo) - 3)
-        resultString = "{0}\n{1}\n{2}\n{3}\n*/".format(
-            resultInfo, resultLine, query, resultLine)
+        resultString = f"{resultInfo}\n{resultLine}\n{query}\n{resultLine}\n*/"
         return resultString
 
     @staticmethod
@@ -177,15 +175,14 @@ class ThreadCommand(Command, Thread):
             self.process = None
 
             logger.info("command execution exceeded timeout (%s s), process killed", self.timeout)
-            self.callback(("Command execution time exceeded 'thread_timeout' ({0} s).\n"
+            self.callback(f"Command execution time exceeded 'thread_timeout' ({self.timeout} s).\n"
                            "Process killed!\n\n"
-                          ).format(self.timeout))
+                          )
         except Exception:
             logger.info("command execution exceeded timeout (%s s), process could not be killed", self.timeout)
-            self.callback(("Command execution time exceeded 'thread_timeout' ({0} s).\n"
+            self.callback(f"Command execution time exceeded 'thread_timeout' ({self.timeout} s).\n"
                            "Process could not be killed!\n\n"
-                          ).format(self.timeout))
-            pass
+                          )
 
     @staticmethod
     def createAndRun(args, env, callback, query=None, encoding='utf-8',

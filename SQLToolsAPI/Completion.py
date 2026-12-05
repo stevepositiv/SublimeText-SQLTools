@@ -1,5 +1,5 @@
-import re
 import logging
+import re
 from collections import namedtuple
 
 from .ParseUtils import extractTables
@@ -44,7 +44,7 @@ def _stripPrefix(text, prefix):
 
 # escape $ sign when formatting output
 def _escapeDollarSign(ident):
-    return ident.replace("$", "\$")
+    return ident.replace("$", r"\$")
 
 
 class CompletionItem(namedtuple('CompletionItem', ['type', 'ident'])):
@@ -139,11 +139,7 @@ class CompletionItem(namedtuple('CompletionItem', ['type', 'ident'])):
     # format completion item according to sublime text completions format
     def format(self, stripQuotes=False):
         typeDisplay = ''
-        if self.type == 'Table':
-            typeDisplay = self.type
-        elif self.type == 'Keyword':
-            typeDisplay = self.type
-        elif self.type == 'Alias':
+        if self.type == 'Table' or self.type == 'Keyword' or self.type == 'Alias':
             typeDisplay = self.type
         elif self.type == 'Function':
             typeDisplay = 'Func'
@@ -155,10 +151,10 @@ class CompletionItem(namedtuple('CompletionItem', ['type', 'ident'])):
 
         part = self.ident.split('.')
         if len(part) > 1:
-            return ("{0}\t({1} {2})".format(part[1], part[0], typeDisplay),
+            return (f"{part[1]}\t({part[0]} {typeDisplay})",
                     _stripQuotesOnDemand(_escapeDollarSign(part[1]), stripQuotes))
 
-        return ("{0}\t({1})".format(self.ident, typeDisplay),
+        return (f"{self.ident}\t({typeDisplay})",
                 _stripQuotesOnDemand(_escapeDollarSign(self.ident), stripQuotes))
 
 
@@ -294,8 +290,8 @@ class Completion:
         identifiers = []
         try:
             identifiers = extractTables(sql)
-        except Exception as e:
-            logger.debug('Failed to extact the list identifiers from SQL:\n {}'.format(sql),
+        except Exception:
+            logger.debug(f'Failed to extact the list identifiers from SQL:\n {sql}',
                          exc_info=True)
 
         # joinAlias is set only if user is editing join condition with alias. E.g.
@@ -306,8 +302,8 @@ class Completion:
                 joinCondMatch = JOIN_COND_REGEX.search(sqlToCursor, re.IGNORECASE)
                 if joinCondMatch:
                     joinAlias = joinCondMatch.group(1)
-            except Exception as e:
-                logger.debug('Failed search of join condition, SQL:\n {}'.format(sqlToCursor),
+            except Exception:
+                logger.debug(f'Failed search of join condition, SQL:\n {sqlToCursor}',
                              exc_info=True)
 
         autocompleteList = []

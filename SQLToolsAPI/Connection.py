@@ -1,11 +1,12 @@
-import shutil
-import shlex
 import codecs
 import logging
+import shlex
+import shutil
+
 import sqlparse
 
-from . import Utils as U
 from . import Command as C
+from . import Utils as U
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +19,7 @@ def _encoding_exists(enc):
     return True
 
 
-class Connection(object):
+class Connection:
     DB_CLI_NOT_FOUND_MESSAGE = """DB CLI '{0}' could not be found.
 Please set the path to DB CLI '{0}' binary in your SQLTools settings before continuing.
 Example of "cli" section in SQLTools.sublime-settings:
@@ -81,8 +82,7 @@ You might need to restart the editor for settings to be refreshed."""
         return self.name
 
     def info(self):
-        return 'DB: {0}, Connection: {1}@{2}:{3}'.format(
-            self.database, self.username, self.host, self.port)
+        return f'DB: {self.database}, Connection: {self.username}@{self.host}:{self.port}'
 
     def runInternalNamedQueryCommand(self, queryName, callback):
         query = self.getNamedQuery(queryName)
@@ -195,8 +195,8 @@ You might need to restart the editor for settings to be refreshed."""
             for query in sqlparse.split(rawQuery):
                 if self.safe_limit:
                     parsedTokens = sqlparse.parse(query.strip().replace("'", "\""))
-                    if ((parsedTokens[0][0].ttype in sqlparse.tokens.Keyword and
-                            parsedTokens[0][0].value == 'select')):
+                    if (parsedTokens[0][0].ttype in sqlparse.tokens.Keyword and
+                            parsedTokens[0][0].value == 'select'):
                         applySafeLimit = True
                         for parse in parsedTokens:
                             for token in parse.tokens:
@@ -205,7 +205,7 @@ You might need to restart the editor for settings to be refreshed."""
                         if applySafeLimit:
                             if (query.strip()[-1:] == ';'):
                                 query = query.strip()[:-1]
-                            query += " LIMIT {0};".format(self.safe_limit)
+                            query += f" LIMIT {self.safe_limit};"
                 processedQueriesList.append(query)
 
         queryToRun = self.buildNamedQuery(queryName, processedQueriesList)
@@ -347,10 +347,10 @@ You might need to restart the editor for settings to be refreshed."""
     @staticmethod
     def setTimeout(timeout):
         Connection.timeout = timeout
-        logger.info('Connection timeout set to {0} seconds'.format(timeout))
+        logger.info(f'Connection timeout set to {timeout} seconds')
 
     @staticmethod
     def setHistoryManager(manager):
         Connection.history = manager
         size = manager.getMaxSize()
-        logger.info('Connection history size is {0}'.format(size))
+        logger.info(f'Connection history size is {size}')

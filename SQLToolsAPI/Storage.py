@@ -1,5 +1,5 @@
 import os
-import shutil
+
 from . import Utils as U
 
 __version__ = "v0.1.0"

@@ -1,6 +1,6 @@
+import itertools
 import os
 import sys
-import itertools
 from collections import namedtuple
 
 dirpath = os.path.join(os.path.dirname(__file__), 'lib')
@@ -8,9 +8,8 @@ if dirpath not in sys.path:
     sys.path.append(dirpath)
 
 import sqlparse
-
-from sqlparse.sql import IdentifierList, Identifier, Function
-from sqlparse.tokens import Keyword, DML
+from sqlparse.sql import Function, Identifier, IdentifierList
+from sqlparse.tokens import DML, Keyword
 
 
 class Reference(namedtuple('Reference', ['schema', 'name', 'alias', 'is_function'])):
@@ -101,10 +100,7 @@ def _extract_table_identifiers(token_stream):
                 if real_name:
                     yield Reference(schema_name, real_name,
                                     alias, _identifier_is_function(ident))
-        elif isinstance(item, Identifier):
-            yield Reference(item.get_parent_name(), item.get_real_name(),
-                            item.get_alias(), _identifier_is_function(item))
-        elif isinstance(item, Function):
+        elif isinstance(item, Identifier) or isinstance(item, Function):
             yield Reference(item.get_parent_name(), item.get_real_name(),
                             item.get_alias(), _identifier_is_function(item))
 
