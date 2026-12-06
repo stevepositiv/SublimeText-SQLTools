@@ -10,6 +10,13 @@ import sublime
 from Default.paragraph import expand_to_paragraph
 from sublime_plugin import EventListener, TextCommand, WindowCommand
 
+# Sublime only reloads top-level plugin files. Drop cached SQLToolsAPI modules so a
+# (re)load of this file always imports current code, e.g. while developing or after
+# a Package Control upgrade without restarting Sublime.
+_API = __package__ + '.SQLToolsAPI'
+for _name in [m for m in sys.modules if m == _API or m.startswith(_API + '.')]:
+    del sys.modules[_name]
+
 from .SQLTools_Settings import Settings, Storage
 from .SQLToolsAPI import Utils
 from .SQLToolsAPI.Completion import Completion
@@ -820,26 +827,6 @@ def View():
     return Window().active_view()
 
 
-def reload():
-    try:
-        # python 3.0 to 3.3
-        import imp
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Utils"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Completion"])
-        imp.reload(sys.modules[__package__ + ".SQLTools_Settings"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.History"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Command"])
-        imp.reload(sys.modules[__package__ + ".SQLToolsAPI.Connection"])
-    except Exception as e:
-        raise (e)
-
-    try:
-        ST.bootstrap()
-    except Exception:
-        pass
-
-
 def plugin_loaded():
 
     try:
@@ -859,7 +846,11 @@ def plugin_loaded():
         pass
 
     startPlugin()
-    reload()
+
+    try:
+        ST.bootstrap()
+    except Exception:
+        pass
 
 
 def plugin_unloaded():
