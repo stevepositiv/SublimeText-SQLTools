@@ -10,8 +10,7 @@ cannot define new types, only adjust the existing ones through the "cli" and
 "cli_options" settings (see resolveClient).
 """
 
-import copy
-
+from ..Utils import deepMerge
 from . import firebird, mssql, mysql, oracle, pgsql, snowsql, sqlite, sqsh, vertica
 
 CLIENTS = {
@@ -25,21 +24,6 @@ CLIENTS = {
     'sqsh':     sqsh.CLIENT,
     'vertica':  vertica.CLIENT,
 }
-
-
-def deepMerge(base: dict, override: dict) -> dict:
-    """Return a copy of `base` with `override` merged in.
-
-    Dicts are merged key by key, recursively. Any other value, lists included,
-    replaces the one in `base`. Neither argument is modified.
-    """
-    merged = copy.deepcopy(base)
-    for key, value in override.items():
-        if isinstance(value, dict) and isinstance(merged.get(key), dict):
-            merged[key] = deepMerge(merged[key], value)
-        else:
-            merged[key] = copy.deepcopy(value)
-    return merged
 
 
 def resolveClient(dbType: str, settings, clients: dict = CLIENTS) -> dict:

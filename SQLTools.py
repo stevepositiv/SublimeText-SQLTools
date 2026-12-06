@@ -1,8 +1,7 @@
 __version__ = "v0.9.12"
 
-import json
+import copy
 import logging
-import os
 import re
 import sys
 from collections import OrderedDict
@@ -22,7 +21,7 @@ from .plugin import Utils
 from .plugin.clients import CLIENTS, resolveClient
 from .plugin.Completion import Completion
 from .plugin.Connection import Connection
-from .plugin.History import History
+from .plugin.History import History, SizeException
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
 SYNTAX_PLAIN_TEXT = 'Packages/Text/Plain text.tmLanguage'
@@ -31,18 +30,10 @@ SQLTOOLS_SETTINGS_FILE = 'SQLTools.sublime-settings'
 SQLTOOLS_CONNECTIONS_FILE = 'SQLToolsConnections.sublime-settings'
 SQLTOOLS_QUERIES_FILE = 'SQLToolsSavedQueries.sublime-settings'
 
-USER_FOLDER                  = None
-DEFAULT_FOLDER               = None
-SETTINGS_FILENAME            = None
-SETTINGS_FILENAME_DEFAULT    = None
-CONNECTIONS_FILENAME         = None
-CONNECTIONS_FILENAME_DEFAULT = None
-QUERIES_FILENAME             = None
-QUERIES_FILENAME_DEFAULT     = None
-settingsStore                = None
-queriesStore                 = None
-connectionsStore             = None
-historyStore                 = None
+settingsStore    = None
+connectionsStore = None
+queriesStore     = None
+historyStore     = None
 
 # create plugin logger
 DEFAULT_LOG_LEVEL = logging.WARNING
@@ -59,185 +50,118 @@ logger = logging.getLogger(__name__)
 
 
 # #
-# # Settings and storage (to be replaced by sublime.load_settings / save_settings)
+# # Settings
 # #
 
-# Regular expression for comments
-comment_re = re.compile(
-    r'(^)?[^\S\n]*/(?:\*(.*?)\*/[^\S\n]*|/[^\n]*)($)?',
-    re.DOTALL | re.MULTILINE
-)
+class PackageSettings:
+    """One of the package's .sublime-settings files (resources/), read through Sublime.
 
-
-def parseJson(filename):
-    """ Parse a JSON file
-        First remove comments and then use the json module package
-        Comments look like :
-            // ...
-        or
-            /*
-            ...
-            */
+    Sublime layers the package's default file and the user's file, but a value in the
+    user's file replaces the default as a whole. Dict values ("format", "cli", ...) are
+    deep-merged onto the package defaults instead, so a user can override one key in them.
+    The result is cached until Sublime reports a change to the file.
     """
 
-    with open(filename, encoding='utf-8') as f:
-        content = ''.join(f.readlines())
+    def __init__(self, name, onChange=None):
+        self.name = name
+        self.onChange = onChange
+        self._values = None
+        self._settings = sublime.load_settings(name)
+        self._settings.add_on_change(__name__, self._changed)
 
-        # Looking for comments
-        match = comment_re.search(content)
-        while match:
-            # single line comment
-            content = content[:match.start()] + content[match.end():]
-            match = comment_re.search(content)
+    def _changed(self):
+        self._values = None
+        if self.onChange:
+            self.onChange()
 
-        # remove trailing commas
-        content = re.sub(r',([ \t\r\n]+)}', r'\1}', content)
-        content = re.sub(r',([ \t\r\n]+)\]', r'\1]', content)
+    def _defaults(self):
+        resource = f'Packages/{__package__}/resources/{self.name}'
+        try:
+            defaults = sublime.decode_value(sublime.load_resource(resource))
+        except Exception:
+            logger.exception('Failed to read %s', resource)
+            return {}
+        return defaults if isinstance(defaults, dict) else {}
 
-        # Return json file
-        return json.loads(content)
-
-
-def saveJson(content, filename):
-    with open(filename, mode='w', encoding='utf-8') as outfile:
-        json.dump(content, outfile,
-                  sort_keys=True, indent=2, separators=(',', ': '))
-
-
-def merge(source, destination):
-    """
-    run me with nosetests --with-doctest file.py
-
-    >>> a = { 'first' : { 'all_rows' : { 'pass' : 'dog', 'number' : '1' } } }
-    >>> b = { 'first' : { 'all_rows' : { 'fail' : 'cat', 'number' : '5' } } }
-    >>> merge(b, a) == { 'first' : { 'all_rows' : { 'pass' : 'dog', 'fail' : 'cat', 'number' : '5' } } }
-    True
-    """
-    for key, value in source.items():
-        if isinstance(value, dict):
-            # get node or create one
-            node = destination.setdefault(key, {})
-            merge(value, node)
-        else:
-            destination[key] = value
-
-    return destination
-
-
-class Storage:
-    def __init__(self, filename, default=None):
-        self.storageFile = filename
-        self.defaultFile = default
-        self.items = {}
-
-        # copy entire file, to keep comments
-        # if not os.path.isfile(filename) and default and os.path.isfile(default):
-        #     shutil.copyfile(default, filename)
-
-        self.all()
+    def _merged(self):
+        if self._values is None:
+            self._values = Utils.deepMerge(self._defaults(), self._settings.to_dict())
+        return self._values
 
     def all(self):
-        userFile = self.getFilename()
-
-        if os.path.exists(userFile):
-            self.items = parseJson(self.getFilename())
-        else:
-            self.items = {}
-
-        return merge(self.items, self.defaults())
-
-    def write(self):
-        return saveJson(self.items if isinstance(self.items, dict) else {}, self.getFilename())
-
-    def add(self, key, value):
-        if len(key) <= 0:
-            return
-
-        self.all()
-
-        if isinstance(value, str):
-            value = [value]
-
-        self.items[key] = '\n'.join(value)
-        self.write()
-
-    def delete(self, key):
-        if len(key) <= 0:
-            return
-
-        self.all()
-        self.items.pop(key)
-        self.write()
+        """All settings as a dict (a copy)."""
+        return copy.deepcopy(self._merged())
 
     def get(self, key, default=None):
-        if len(key) <= 0:
+        return self._merged().get(key, default)
+
+    def close(self):
+        self._settings.clear_on_change(__name__)
+
+
+class SavedQueries:
+    """Saved queries (alias -> query), stored in the user's SQLToolsSavedQueries.sublime-settings."""
+
+    def __init__(self):
+        self._settings = sublime.load_settings(SQLTOOLS_QUERIES_FILE)
+
+    def all(self):
+        return self._settings.to_dict()
+
+    def add(self, alias, query):
+        if not alias:
             return
+        if isinstance(query, list):
+            query = '\n'.join(query)
+        self._settings.set(alias, query)
+        sublime.save_settings(SQLTOOLS_QUERIES_FILE)
 
-        items = self.all()
-        return items[key] if key in items else default
-
-    def getFilename(self):
-        return self.storageFile
-
-    def defaults(self):
-        if self.defaultFile and os.path.isfile(self.defaultFile):
-            return parseJson(self.defaultFile)
-        return {}
-
-
-class Settings(Storage):
-    pass
-
-
-def getSublimeUserFolder():
-    return os.path.join(sublime.packages_path(), 'User')
+    def delete(self, alias):
+        if not alias:
+            return
+        self._settings.erase(alias)
+        sublime.save_settings(SQLTOOLS_QUERIES_FILE)
 
 
 def startPlugin():
-    global USER_FOLDER, DEFAULT_FOLDER
-    global SETTINGS_FILENAME, SETTINGS_FILENAME_DEFAULT
-    global CONNECTIONS_FILENAME, CONNECTIONS_FILENAME_DEFAULT
-    global QUERIES_FILENAME, QUERIES_FILENAME_DEFAULT
     global settingsStore, queriesStore, connectionsStore, historyStore
 
-    USER_FOLDER = getSublimeUserFolder()
-    DEFAULT_FOLDER = os.path.join(os.path.dirname(__file__), 'resources')
-
-    SETTINGS_FILENAME            = os.path.join(USER_FOLDER, SQLTOOLS_SETTINGS_FILE)
-    SETTINGS_FILENAME_DEFAULT    = os.path.join(DEFAULT_FOLDER, SQLTOOLS_SETTINGS_FILE)
-    CONNECTIONS_FILENAME         = os.path.join(USER_FOLDER, SQLTOOLS_CONNECTIONS_FILE)
-    CONNECTIONS_FILENAME_DEFAULT = os.path.join(DEFAULT_FOLDER, SQLTOOLS_CONNECTIONS_FILE)
-    QUERIES_FILENAME             = os.path.join(USER_FOLDER, SQLTOOLS_QUERIES_FILE)
-    QUERIES_FILENAME_DEFAULT     = os.path.join(DEFAULT_FOLDER, SQLTOOLS_QUERIES_FILE)
-
-    try:
-        settingsStore = Settings(SETTINGS_FILENAME, default=SETTINGS_FILENAME_DEFAULT)
-    except Exception:
-        msg = f'{__package__}: Failed to parse {SQLTOOLS_SETTINGS_FILE} file'
-        logger.exception(msg)
-        Window().status_message(msg)
-
-    try:
-        connectionsStore = Settings(CONNECTIONS_FILENAME, default=CONNECTIONS_FILENAME_DEFAULT)
-    except Exception:
-        msg = f'{__package__}: Failed to parse {SQLTOOLS_CONNECTIONS_FILE} file'
-        logger.exception(msg)
-        Window().status_message(msg)
-
-    queriesStore = Storage(QUERIES_FILENAME, default=QUERIES_FILENAME_DEFAULT)
+    closeSettings()  # when called again, don't register the change callbacks twice
+    settingsStore = PackageSettings(SQLTOOLS_SETTINGS_FILE, onChange=applySettings)
+    connectionsStore = PackageSettings(SQLTOOLS_CONNECTIONS_FILE)
+    queriesStore = SavedQueries()
     historyStore = History(settingsStore.get('history_size', 100))
+    Connection.setHistoryManager(historyStore)
+    applySettings()
 
+    logger.info('plugin (re)loaded')
+    logger.info('version %s', __version__)
+    logger.info('clients: %s', ', '.join(sorted(CLIENTS)))
+
+
+def applySettings():
+    """Apply the settings that are read once instead of on every use.
+
+    Runs at startup and again whenever SQLTools.sublime-settings changes.
+    """
     if settingsStore.get('debug', False):
         plugin_logger.setLevel(logging.DEBUG)
     else:
         plugin_logger.setLevel(DEFAULT_LOG_LEVEL)
 
     Connection.setTimeout(settingsStore.get('thread_timeout', 15))
-    Connection.setHistoryManager(historyStore)
 
-    logger.info('plugin (re)loaded')
-    logger.info('version %s', __version__)
-    logger.info('clients: %s', ', '.join(sorted(CLIENTS)))
+    try:
+        if historyStore:
+            historyStore.setMaxSize(int(settingsStore.get('history_size', 100)))
+    except (SizeException, TypeError, ValueError):
+        logger.warning('invalid "history_size": %r', settingsStore.get('history_size'))
+
+
+def closeSettings():
+    for store in (settingsStore, connectionsStore):
+        if store:
+            store.close()
 
 
 def readConnections():
@@ -987,5 +911,6 @@ def plugin_loaded():
 
 
 def plugin_unloaded():
+    closeSettings()
     if plugin_logger.handlers:
         plugin_logger.handlers.pop()

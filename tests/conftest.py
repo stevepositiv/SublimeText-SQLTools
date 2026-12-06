@@ -13,7 +13,11 @@ SAMPLE_DB = REPO / 'tests' / 'sample-db'
 
 def load_sublime_json(path):
     """Parse a .sublime-settings style file: JSON plus // and /* */ comments and trailing commas."""
-    text = pathlib.Path(path).read_text(encoding='utf-8')
+    return parse_sublime_json(pathlib.Path(path).read_text(encoding='utf-8'))
+
+
+def parse_sublime_json(text):
+    """Like load_sublime_json, for text (what sublime.decode_value accepts)."""
     out = []
     i, n = 0, len(text)
     in_string = False

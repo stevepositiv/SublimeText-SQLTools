@@ -5,8 +5,9 @@ import pathlib
 
 import pytest
 
-from plugin.clients import CLIENTS, deepMerge, resolveClient
+from plugin.clients import CLIENTS, resolveClient
 from plugin.Connection import Connection
+from plugin.Utils import deepMerge
 
 ALL_TYPES = ['firebird', 'mssql', 'mysql', 'oracle', 'pgsql', 'snowsql', 'sqlite', 'sqsh', 'vertica']
 
