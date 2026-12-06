@@ -1,4 +1,6 @@
-{
+"""PostgreSQL: psql."""
+
+CLIENT = {
     "cli": "psql",
     "options": ["--no-password"],
     "before": [],
@@ -9,6 +11,9 @@
         "-p {port}",
         "-U {username}"
     ],
+    "env": {
+        "LC_MESSAGES": "C"      # use english to avoid codpage problems (on Windows)
+    },
     "env_optional": {
         "PGPASSWORD": "{password}"
     },

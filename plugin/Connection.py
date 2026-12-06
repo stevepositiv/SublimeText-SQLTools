@@ -64,8 +64,8 @@ You might need to restart the editor for settings to be refreshed."""
     history = None
     timeout = None
 
-    def __init__(self, name, options, settings=None, driver=None, commandClass='ThreadCommand'):
-        """driver: the resolved driver definition for the connection's type, see Drivers.resolveDriver"""
+    def __init__(self, name, options, settings=None, client=None, commandClass='ThreadCommand'):
+        """client: the resolved client definition for the connection's type, see clients.resolveClient"""
         self.Command = getattr(C, commandClass)
 
         self.name = name
@@ -74,7 +74,7 @@ You might need to restart the editor for settings to be refreshed."""
         if settings is None:
             settings = {}
         self.settings = settings
-        self.driver = driver or {}
+        self.client = client or {}
 
         self.type       = self.options.get('type', None)
         self.host       = self.options.get('host', None)
@@ -91,10 +91,10 @@ You might need to restart the editor for settings to be refreshed."""
         self.show_query = settings.get('show_query', False)
         self.rowsLimit  = settings.get('show_records', {}).get('limit', 50)
         self.useStreams = settings.get('use_streams', False)
-        self.cli        = self.driver.get('cli')
+        self.cli        = self.client.get('cli')
 
         if not self.cli:
-            raise ValueError(f"No driver for database type '{self.type}'")
+            raise ValueError(f"No client definition for database type '{self.type}'")
 
         cli_path = shutil.which(self.cli)
         if cli_path is None:
@@ -343,7 +343,7 @@ You might need to restart the editor for settings to be refreshed."""
         return env
 
     def getOptionsForSgdbCli(self):
-        return self.driver
+        return self.client
 
     @staticmethod
     def formatOptionalArgument(argument, formatOptions):

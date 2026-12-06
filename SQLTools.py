@@ -19,9 +19,9 @@ for _name in [m for m in sys.modules if m == _API or m.startswith(_API + '.')]:
     del sys.modules[_name]
 
 from .plugin import Utils
+from .plugin.clients import CLIENTS, resolveClient
 from .plugin.Completion import Completion
 from .plugin.Connection import Connection
-from .plugin.Drivers import resolveDriver
 from .plugin.History import History
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
@@ -43,7 +43,6 @@ settingsStore                = None
 queriesStore                 = None
 connectionsStore             = None
 historyStore                 = None
-drivers                      = {}
 
 # create plugin logger
 DEFAULT_LOG_LEVEL = logging.WARNING
@@ -190,25 +189,6 @@ class Settings(Storage):
     pass
 
 
-def loadDrivers(package):
-    """The driver definitions shipped in Packages/<package>/plugin/clients/*.json.
-
-    Returns {type: definition}. Read through Sublime's resource API, so it also works
-    when the package is installed zipped (.sublime-package).
-    """
-    prefix = f'Packages/{package}/plugin/clients/'
-    drivers = {}
-    for path in sublime.find_resources('*.json'):
-        name = path[len(prefix):-len('.json')]
-        if not path.startswith(prefix) or '/' in name:
-            continue
-        try:
-            drivers[name] = sublime.decode_value(sublime.load_resource(path))
-        except Exception:
-            logger.exception('Failed to load driver %s', path)
-    return drivers
-
-
 def getSublimeUserFolder():
     return os.path.join(sublime.packages_path(), 'User')
 
@@ -218,7 +198,7 @@ def startPlugin():
     global SETTINGS_FILENAME, SETTINGS_FILENAME_DEFAULT
     global CONNECTIONS_FILENAME, CONNECTIONS_FILENAME_DEFAULT
     global QUERIES_FILENAME, QUERIES_FILENAME_DEFAULT
-    global settingsStore, queriesStore, connectionsStore, historyStore, drivers
+    global settingsStore, queriesStore, connectionsStore, historyStore
 
     USER_FOLDER = getSublimeUserFolder()
     DEFAULT_FOLDER = os.path.join(os.path.dirname(__file__), 'resources')
@@ -245,7 +225,6 @@ def startPlugin():
         Window().status_message(msg)
 
     queriesStore = Storage(QUERIES_FILENAME, default=QUERIES_FILENAME_DEFAULT)
-    drivers = loadDrivers(__package__)
     historyStore = History(settingsStore.get('history_size', 100))
 
     if settingsStore.get('debug', False):
@@ -258,7 +237,7 @@ def startPlugin():
 
     logger.info('plugin (re)loaded')
     logger.info('version %s', __version__)
-    logger.info('drivers: %s', ', '.join(sorted(drivers)) or 'none found')
+    logger.info('clients: %s', ', '.join(sorted(CLIENTS)))
 
 
 def readConnections():
@@ -504,8 +483,8 @@ class ST(EventListener):
         def createConnection(connectionName, config, settings, callback=None):
             # unknown database type: ValueError; DB cli binary not found in path: FileNotFoundError
             try:
-                driver = resolveDriver(config.get('type'), drivers, settings)
-                ST.conn = Connection(connectionName, config, settings=settings, driver=driver)
+                client = resolveClient(config.get('type'), settings)
+                ST.conn = Connection(connectionName, config, settings=settings, client=client)
             except (FileNotFoundError, ValueError) as e:
                 # use only first line of the Exception in status message
                 Window().status_message(__package__ + ": " + str(e).splitlines()[0])

@@ -1,9 +1,1 @@
-__version__ = "v0.3.0"
-
-__all__ = [
-    'Command',
-    'Completion',
-    'Connection',
-    'History',
-    'Utils'
-]
+"""The Sublime-independent core of SQLTools (no sublime / sublime_plugin imports here)."""

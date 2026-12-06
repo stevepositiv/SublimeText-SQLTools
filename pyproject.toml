@@ -40,6 +40,8 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # the plugin/ module cache is purged before importing it, see the top of the file
 "SQLTools.py" = ["E402"]
+# client definitions: the SQL for completions etc. is kept on one line per query
+"plugin/clients/*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["plugin"]

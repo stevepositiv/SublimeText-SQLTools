@@ -1,4 +1,6 @@
-{
+"""SQL Server: sqlcmd."""
+
+CLIENT = {
     "cli": "sqlcmd",
     "options": [],
     "before": [],

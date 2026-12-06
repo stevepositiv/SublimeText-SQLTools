@@ -1,4 +1,6 @@
-{
+"""SQLite: sqlite3."""
+
+CLIENT = {
     "cli": "sqlite3",
     "options": [],
     "before": [],

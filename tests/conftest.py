@@ -50,9 +50,10 @@ def default_settings():
 
 
 @pytest.fixture(scope='session')
-def drivers():
-    """The driver definitions as shipped: {type: definition} from plugin/clients/*.json."""
-    return {f.stem: load_sublime_json(f) for f in sorted((REPO / 'plugin' / 'clients').glob('*.json'))}
+def clients():
+    """The client definitions as shipped: {type: definition} from plugin/clients."""
+    from plugin.clients import CLIENTS
+    return CLIENTS
 
 
 @pytest.fixture(scope='session')

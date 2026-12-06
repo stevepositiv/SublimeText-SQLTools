@@ -1,4 +1,6 @@
-{
+"""Firebird: isql."""
+
+CLIENT = {
     "cli": "isql",
     "options": [],
     "before": [],

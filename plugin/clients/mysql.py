@@ -1,4 +1,6 @@
-{
+"""MySQL: mysql."""
+
+CLIENT = {
     "cli": "mysql",
     "options": ["--no-auto-rehash", "--compress"],
     "before": [],

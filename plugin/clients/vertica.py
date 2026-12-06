@@ -1,4 +1,6 @@
-{
+"""Vertica: vsql."""
+
+CLIENT = {
     "cli": "vsql",
     "options": [],
     "before" : [],

@@ -1,6 +1,6 @@
 """SQLite through the real path: Connection -> sqlite3 CLI -> Utils.getResultAsList.
 
-Uses the shipped settings and driver, and a copy of the Chinook sample database.
+Uses the shipped settings and client definition, and a copy of the Chinook sample database.
 Skipped when the sqlite3 CLI is not on PATH.
 """
 
@@ -8,20 +8,20 @@ import shutil
 
 import pytest
 
+from plugin.clients import resolveClient
 from plugin.Connection import Connection
-from plugin.Drivers import resolveDriver
 
 pytestmark = pytest.mark.skipif(shutil.which('sqlite3') is None, reason='sqlite3 CLI not on PATH')
 
 
 @pytest.fixture
-def connection(tmp_path, default_settings, drivers, sample_db):
+def connection(tmp_path, default_settings, sample_db):
     db = tmp_path / 'chinook.sqlite'
     shutil.copyfile(sample_db / 'Chinook_Sqlite.sqlite', db)
     options = {'type': 'sqlite', 'database': db.as_posix(), 'encoding': 'utf-8'}
     # 'Command' runs synchronously, so callbacks have fired when the call returns
-    driver = resolveDriver('sqlite', drivers, default_settings)
-    return Connection('Chinook (SQLite)', options, settings=default_settings, driver=driver,
+    client = resolveClient('sqlite', default_settings)
+    return Connection('Chinook (SQLite)', options, settings=default_settings, client=client,
                       commandClass='Command')
 
 

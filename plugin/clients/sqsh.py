@@ -1,4 +1,6 @@
-{
+"""SQL Server / Sybase: sqsh."""
+
+CLIENT = {
     "cli": "sqsh",
     "options": [],
     "before": [],

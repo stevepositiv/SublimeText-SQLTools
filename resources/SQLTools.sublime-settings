@@ -4,7 +4,7 @@
 {
     /**
      * Path to a database CLI, if it is not in PATH or has another name. The defaults
-     * come from the drivers (plugin/clients/<type>.json). Database types: mysql,
+     * come from the client definitions (plugin/clients/<type>.py). Database types: mysql,
      * pgsql, mssql, oracle, sqlite, vertica, firebird, sqsh, snowsql.
      * Note: forward slashes ("/") should be used in path. Example:
      *  "cli": {
@@ -104,10 +104,10 @@
     ],
 
     /**
-     * Overrides for the database drivers. Each supported database type has a driver
-     * definition in the package (plugin/clients/<type>.json): the CLI to run, its
+     * Overrides for the database clients. Each supported database type has a client
+     * definition in the package (plugin/clients/<type>.py): the CLI to run, its
      * arguments, environment variables and the queries used for completions etc.
-     * Settings here are merged into the driver key by key, so set only what you
+     * Settings here are merged into the definition key by key, so set only what you
      * want to change. Lists are replaced as a whole. Example:
      *
      *   "cli_options": {
