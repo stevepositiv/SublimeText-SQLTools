@@ -1,0 +1,38 @@
+# Sample database: Chinook
+
+A small music-store dataset (artists, albums, tracks, customers, invoices, employees)
+with the same schema and data for every database SQLTools is tested against.
+For development and tests only; not part of the released package.
+
+- Source: https://github.com/lerocha/chinook-database, release
+  [v1.4.5](https://github.com/lerocha/chinook-database/releases/tag/v1.4.5)
+- License: MIT-style, see `LICENSE` (copied from the same tag)
+- Files are byte-identical to the release (`.gitattributes` disables line-ending
+  conversion for them):
+
+| File | SHA-256 |
+|---|---|
+| `Chinook_Sqlite.sqlite` | `bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a` |
+| `Chinook_PostgreSql.sql` | `e3fde5c1a5b51a2a91429a702c9ca6e69ba56e6c7f5e112724d70c3d03db695e` |
+| `Chinook_SqlServer.sql` | `5ea75c9e925ead917d3fabea6ed3cc8c1ff1d036b61e915c94631aafa2b0802b` |
+| `Chinook_MySql.sql` | `02a1835417c3ea19bff64e1d1f22be738ce51b3f88b0473c24eebff9a3ccde4b` |
+
+Tables: Album 347, Artist 275, Customer 59, Employee 8, Genre 25, Invoice 412,
+InvoiceLine 2240, MediaType 5, Playlist 18, PlaylistTrack 8715, Track 3503 rows.
+
+## Loading
+
+The SQL scripts **drop and recreate** a database named `chinook` / `Chinook`.
+
+- **SQLite:** ready to use, no import. Work on a copy if you write to it, so the
+  file here stays unchanged.
+- **PostgreSQL:** `psql -U postgres -f Chinook_PostgreSql.sql`
+- **SQL Server:** `sqlcmd -S localhost -U sa -f 65001 -i Chinook_SqlServer.sql`
+  (`-f 65001`: the script is UTF-8)
+- **MySQL:** `mysql -u root --default-character-set=utf8mb4 < Chinook_MySql.sql`
+
+## SQLTools connections
+
+`SQLToolsTestConnections.sublime-settings` has a connection to Chinook for each
+database. It is a template, not loaded by the plugin: copy the entries you need into
+`Packages/User/SQLToolsConnections.sublime-settings`.

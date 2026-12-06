@@ -1,0 +1,3 @@
+# Chinook sample databases: keep byte-identical to the upstream release
+tests/sample-db/*.sql binary
+tests/sample-db/*.sqlite binary

@@ -1,0 +1,46 @@
+// Template: connections to the Chinook sample database in this folder, for development
+// and manual testing. Not loaded by the plugin. Copy the entries you need into
+// Packages/User/SQLToolsConnections.sublime-settings.
+//
+// Load the sample data first, see README in this folder. Properties set to null
+// prompt for a value when connecting, so no passwords are stored here.
+{
+  "connections": {
+    "Chinook (SQLite)": {
+      "type"    : "sqlite",
+      // a copy of tests/sample-db/Chinook_Sqlite.sqlite, so the one in the repo stays unchanged;
+      // forward slashes, also on Windows
+      "database": "C:/path/to/Chinook_Sqlite.sqlite",
+      "encoding": "utf-8"
+    },
+    "Chinook (PostgreSQL)": {
+      "type"    : "pgsql",
+      "host"    : "localhost",
+      "port"    :  5432,
+      "database": "chinook",        // Chinook_PostgreSql.sql creates it in lowercase
+      "username": "postgres",
+      "password": null,             // or remove it and use a pgpass.conf file
+      "encoding": "utf-8"
+    },
+    "Chinook (SQL Server)": {
+      "type"    : "mssql",
+      "host"    : "localhost",
+      "port"    :  1433,            // or replace with "instance": "SQLEXPRESS"
+      "database": "Chinook",
+      "username": "sa",
+      "password": null,
+      "encoding": "utf-8"
+    },
+    "Chinook (MySQL)": {
+      "type"    : "mysql",
+      "host"    : "127.0.0.1",
+      "port"    :  3306,
+      "database": "Chinook",
+      "username": "root",
+      "password": null,             // or use "defaults-extra-file" / "login-path", see SQLToolsConnections
+      "default-character-set": "utf8mb4",
+      "encoding": "utf-8"
+    }
+  },
+  "default": "Chinook (SQLite)"
+}
