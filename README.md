@@ -35,7 +35,7 @@ SQLTools will save you (for sure) a lot of time and help you to increase your pr
 ## Features
 
 * Works with PostgreSQL, MySQL, Oracle, MSSQL, SQLite, Vertica, Firebird and Snowflake
-* Smart completions (except SQLite)
+* Smart completions
 * Select a connection &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+c</kbd>
 * Run SQL Queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+e</kbd>
 ![Auto complete and run SQL queries](https://github.com/mtxr/SQLTools/raw/images/execute_auto_complete.gif?raw=true)

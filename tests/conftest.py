@@ -8,6 +8,7 @@ import pytest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 RESOURCES = REPO / 'resources'
+SAMPLE_DB = REPO / 'tests' / 'sample-db'
 
 
 def load_sublime_json(path):
@@ -51,3 +52,9 @@ def default_settings():
 @pytest.fixture(scope='session')
 def format_settings(default_settings):
     return default_settings['format']
+
+
+@pytest.fixture(scope='session')
+def sample_db():
+    """Folder with the Chinook sample databases (see tests/sample-db/README)."""
+    return SAMPLE_DB
