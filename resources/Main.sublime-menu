@@ -1,12 +1,14 @@
 [
     {
-        "caption": "Preferences",
+        // NEVER INCLUDE THE CAPTION FOR DEFAULT SUBLIME MENU ENTRIES! FFS.
+        //"caption": "Preferences",
         "mnemonic": "n",
         "id": "preferences",
         "children":
         [
             {
-                "caption": "Package Settings",
+                // NEVER INCLUDE THE CAPTION FOR DEFAULT SUBLIME MENU ENTRIES! FFS.
+                // "caption": "Package Settings",
                 "mnemonic": "P",
                 "id": "package-settings",
                 "children":
@@ -35,7 +37,8 @@
                                 "caption": "Key Bindings",
                                 "command": "edit_settings", "args":
                                 {
-                                    "base_file": "${packages}/SQLTools/resources/Default ($platform).sublime-keymap",
+                                    "base_file": "${packages}/SQLTools/resources/Default.sublime-keymap",
+                                    "user_file": "${packages}/User/Default (${platform}).sublime-keymap",
                                     "default": "[\n\t$0\n]\n"
                                 }
                             }

@@ -36,19 +36,24 @@ SQLTools will save you (for sure) a lot of time and help you to increase your pr
 
 * Works with PostgreSQL, MySQL, Oracle, MSSQL, SQLite, Vertica, Firebird and Snowflake
 * Smart completions (except SQLite)
-* Run SQL Queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+e</kbd>
+* Select a connection &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+c</kbd>
+* Run SQL Queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+e</kbd>
 ![Auto complete and run SQL queries](https://github.com/mtxr/SQLTools/raw/images/execute_auto_complete.gif?raw=true)
-* View table description &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+d</kbd>
+* Run the whole file &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+a</kbd>
+* View table description &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+d</kbd>
 ![View table schemas](https://github.com/mtxr/SQLTools/raw/images/table_description.gif?raw=true)
-* Show table records &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+s</kbd>
+* View function definition &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+f</kbd>
+* Show table records &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+s</kbd>
 ![Show table records](https://github.com/mtxr/SQLTools/raw/images/table_records.gif?raw=true)
-* Show explain plan for queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+x</kbd>
-* Formatting SQL Queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+b</kbd>
+* Show explain plan for queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+x</kbd>
+* Formatting SQL Queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+b</kbd>
 ![Formatting SQL Queries](https://github.com/mtxr/SQLTools/raw/images/format_sql.gif?raw=true)
-* View Queries history &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+h</kbd>
-* Save queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+q</kbd>
-* List and Run saved queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+l</kbd>
-* Remove saved queries &nbsp; <kbd>CTRL+e</kbd>, <kbd>CTRL+r</kbd>
+* View Queries history &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+h</kbd>
+* Save queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+q</kbd>
+* List and Run saved queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+l</kbd>
+* List and Open saved queries in a new tab &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+o</kbd>
+* List and Insert saved queries at the cursor &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+i</kbd>
+* Remove saved queries &nbsp; <kbd>CTRL+j</kbd>, <kbd>CTRL+r</kbd>
 * Threading support to prevent lockups
 * Query timeout (kill thread if query takes too long)
 

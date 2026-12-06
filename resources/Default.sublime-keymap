@@ -1,0 +1,16 @@
+[
+    { "keys": ["ctrl+j", "ctrl+a"], "command": "st_execute_all" },
+    { "keys": ["ctrl+j", "ctrl+b"], "command": "st_format" },
+    { "keys": ["ctrl+j", "ctrl+c"], "command": "st_select_connection" },
+    { "keys": ["ctrl+j", "ctrl+d"], "command": "st_desc_table" },
+    { "keys": ["ctrl+j", "ctrl+e"], "command": "st_execute" },
+    { "keys": ["ctrl+j", "ctrl+f"], "command": "st_desc_function" },
+    { "keys": ["ctrl+j", "ctrl+h"], "command": "st_history" },
+    { "keys": ["ctrl+j", "ctrl+i"], "command": "st_list_queries", "args": {"mode" : "insert"}},
+    { "keys": ["ctrl+j", "ctrl+l"], "command": "st_list_queries", "args": {"mode" : "run"}},
+    { "keys": ["ctrl+j", "ctrl+o"], "command": "st_list_queries", "args": {"mode" : "open"}},
+    { "keys": ["ctrl+j", "ctrl+q"], "command": "st_save_query" },
+    { "keys": ["ctrl+j", "ctrl+r"], "command": "st_remove_saved_query" },
+    { "keys": ["ctrl+j", "ctrl+s"], "command": "st_show_records" },
+    { "keys": ["ctrl+j", "ctrl+x"], "command": "st_explain_plan" },
+]
