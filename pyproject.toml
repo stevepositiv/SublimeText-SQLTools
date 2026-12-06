@@ -49,6 +49,13 @@ known-third-party = ["sublime", "sublime_plugin"]
 [tool.ruff.format]
 quote-style = "preserve"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]          # import SQLToolsAPI like the plugin does, without Sublime
+cache_dir = ".cache/pytest"
+xfail_strict = true         # a fixed known bug fails its xfail test: remove the marker then
+addopts = ["-ra"]           # summary of skips/xfails at the end
+
 [tool.pyright]
 reportMissingModuleSource = "none" 
 venvPath = "."

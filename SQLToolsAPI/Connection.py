@@ -18,6 +18,25 @@ def _encoding_exists(enc):
     return True
 
 
+def applySafeLimit(query, limit):
+    """Append ' LIMIT <limit>;' to a single SELECT statement that has no LIMIT yet.
+
+    Only top-level tokens are checked, and only lowercase 'select' / 'limit' are
+    recognized (known limitation, see tests/unit/test_safe_limit.py).
+    """
+    parsedTokens = sqlparse.parse(query.strip().replace("'", "\""))
+    if (parsedTokens[0][0].ttype in sqlparse.tokens.Keyword and
+            parsedTokens[0][0].value == 'select'):
+        for parse in parsedTokens:
+            for token in parse.tokens:
+                if token.ttype in sqlparse.tokens.Keyword and token.value == 'limit':
+                    return query
+        if (query.strip()[-1:] == ';'):
+            query = query.strip()[:-1]
+        query += f" LIMIT {limit};"
+    return query
+
+
 class Connection:
     DB_CLI_NOT_FOUND_MESSAGE = """DB CLI '{0}' could not be found.
 Please set the path to DB CLI '{0}' binary in your SQLTools settings before continuing.
@@ -193,18 +212,7 @@ You might need to restart the editor for settings to be refreshed."""
         for rawQuery in queries:
             for query in sqlparse.split(rawQuery):
                 if self.safe_limit:
-                    parsedTokens = sqlparse.parse(query.strip().replace("'", "\""))
-                    if (parsedTokens[0][0].ttype in sqlparse.tokens.Keyword and
-                            parsedTokens[0][0].value == 'select'):
-                        applySafeLimit = True
-                        for parse in parsedTokens:
-                            for token in parse.tokens:
-                                if token.ttype in sqlparse.tokens.Keyword and token.value == 'limit':
-                                    applySafeLimit = False
-                        if applySafeLimit:
-                            if (query.strip()[-1:] == ';'):
-                                query = query.strip()[:-1]
-                            query += f" LIMIT {self.safe_limit};"
+                    query = applySafeLimit(query, self.safe_limit)
                 processedQueriesList.append(query)
 
         queryToRun = self.buildNamedQuery(queryName, processedQueriesList)

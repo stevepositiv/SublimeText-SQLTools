@@ -104,3 +104,11 @@ Source: https://pypi.org/project/sqlparse/0.6.1/
   `__all__` entry in `__init__.py`.
 
 
+**Verification**
+
+- `tests/unit/test_vendored_sqlparse.py` checks version, relative imports and that no
+  top-level `sqlparse` module gets registered.
+- Upstream's own test suite (from the 0.6.1 sdist, without `test_cli.py`) passes against
+  the vendored copy: 512 passed. To re-run after changing the copy, run upstream's `tests/`
+  with a `conftest.py` that registers `SQLToolsAPI.sqlparse` and its submodules in
+  `sys.modules` under the name `sqlparse`.
