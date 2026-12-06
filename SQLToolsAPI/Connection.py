@@ -43,8 +43,8 @@ Please set the path to DB CLI '{0}' binary in your SQLTools settings before cont
 Example of "cli" section in SQLTools.sublime-settings:
     /* ...  (note the use of forward slashes) */
     "cli" : {{
-        "mysql"   : "c:/Program Files/MySQL/MySQL Server 5.7/bin/mysql.exe",
-        "pgsql"   : "c:/Program Files/PostgreSQL/9.6/bin/psql.exe"
+        "mysql"   : "c:/Program Files/MySQL/MySQL Server 8.4/bin/mysql.exe",
+        "pgsql"   : "c:/Program Files/PostgreSQL/18/bin/psql.exe"
     }}
 You might need to restart the editor for settings to be refreshed."""
 
@@ -64,7 +64,8 @@ You might need to restart the editor for settings to be refreshed."""
     history = None
     timeout = None
 
-    def __init__(self, name, options, settings=None, commandClass='ThreadCommand'):
+    def __init__(self, name, options, settings=None, driver=None, commandClass='ThreadCommand'):
+        """driver: the resolved driver definition for the connection's type, see Drivers.resolveDriver"""
         self.Command = getattr(C, commandClass)
 
         self.name = name
@@ -73,6 +74,7 @@ You might need to restart the editor for settings to be refreshed."""
         if settings is None:
             settings = {}
         self.settings = settings
+        self.driver = driver or {}
 
         self.type       = self.options.get('type', None)
         self.host       = self.options.get('host', None)
@@ -89,7 +91,10 @@ You might need to restart the editor for settings to be refreshed."""
         self.show_query = settings.get('show_query', False)
         self.rowsLimit  = settings.get('show_records', {}).get('limit', 50)
         self.useStreams = settings.get('use_streams', False)
-        self.cli        = settings.get('cli')[self.options['type']]
+        self.cli        = self.driver.get('cli')
+
+        if not self.cli:
+            raise ValueError(f"No driver for database type '{self.type}'")
 
         cli_path = shutil.which(self.cli)
         if cli_path is None:
@@ -338,7 +343,7 @@ You might need to restart the editor for settings to be refreshed."""
         return env
 
     def getOptionsForSgdbCli(self):
-        return self.settings.get('cli_options', {}).get(self.type)
+        return self.driver
 
     @staticmethod
     def formatOptionalArgument(argument, formatOptions):

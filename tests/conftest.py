@@ -50,6 +50,12 @@ def default_settings():
 
 
 @pytest.fixture(scope='session')
+def drivers():
+    """The driver definitions as shipped: {type: definition} from resources/drivers/*.json."""
+    return {f.stem: load_sublime_json(f) for f in sorted((RESOURCES / 'drivers').glob('*.json'))}
+
+
+@pytest.fixture(scope='session')
 def format_settings(default_settings):
     return default_settings['format']
 

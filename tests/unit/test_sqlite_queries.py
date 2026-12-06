@@ -1,4 +1,4 @@
-"""The SQLite metadata queries from the shipped settings, run against Chinook with Python's sqlite3.
+"""The SQLite metadata queries from the shipped driver, run against Chinook with Python's sqlite3.
 
 This checks the SQL only; tests/integration/test_sqlite.py runs them through the sqlite3 CLI.
 """
@@ -19,8 +19,8 @@ def chinook(sample_db):
 
 
 @pytest.fixture
-def queries(default_settings):
-    return default_settings['cli_options']['sqlite']['queries']
+def queries(drivers):
+    return drivers['sqlite']['queries']
 
 
 def run(con, sql):

@@ -9,8 +9,13 @@ import-time side effects.
 """
 
 import json
+import logging
 import os
 import re
+
+import sublime
+
+logger = logging.getLogger(__name__)
 
 # Regular expression for comments
 comment_re = re.compile(
@@ -137,3 +142,22 @@ class Storage:
 
 class Settings(Storage):
     pass
+
+
+def loadDrivers(package):
+    """The driver definitions shipped in Packages/<package>/resources/drivers/*.json.
+
+    Returns {type: definition}. Read through Sublime's resource API, so it also works
+    when the package is installed zipped (.sublime-package).
+    """
+    prefix = f'Packages/{package}/resources/drivers/'
+    drivers = {}
+    for path in sublime.find_resources('*.json'):
+        name = path[len(prefix):-len('.json')]
+        if not path.startswith(prefix) or '/' in name:
+            continue
+        try:
+            drivers[name] = sublime.decode_value(sublime.load_resource(path))
+        except Exception:
+            logger.exception('Failed to load driver %s', path)
+    return drivers

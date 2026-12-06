@@ -17,10 +17,11 @@ _API = __package__ + '.SQLToolsAPI'
 for _name in [m for m in sys.modules if m == _API or m.startswith(_API + '.')]:
     del sys.modules[_name]
 
-from .SQLTools_Settings import Settings, Storage
+from .SQLTools_Settings import Settings, Storage, loadDrivers
 from .SQLToolsAPI import Utils
 from .SQLToolsAPI.Completion import Completion
 from .SQLToolsAPI.Connection import Connection
+from .SQLToolsAPI.Drivers import resolveDriver
 from .SQLToolsAPI.History import History
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
@@ -42,6 +43,7 @@ settingsStore                = None
 queriesStore                 = None
 connectionsStore             = None
 historyStore                 = None
+drivers                      = {}
 
 # create pluggin logger
 DEFAULT_LOG_LEVEL = logging.WARNING
@@ -66,7 +68,7 @@ def startPlugin():
     global SETTINGS_FILENAME, SETTINGS_FILENAME_DEFAULT
     global CONNECTIONS_FILENAME, CONNECTIONS_FILENAME_DEFAULT
     global QUERIES_FILENAME, QUERIES_FILENAME_DEFAULT
-    global settingsStore, queriesStore, connectionsStore, historyStore
+    global settingsStore, queriesStore, connectionsStore, historyStore, drivers
 
     USER_FOLDER = getSublimeUserFolder()
     DEFAULT_FOLDER = os.path.join(os.path.dirname(__file__), 'resources')
@@ -93,6 +95,7 @@ def startPlugin():
         Window().status_message(msg)
 
     queriesStore = Storage(QUERIES_FILENAME, default=QUERIES_FILENAME_DEFAULT)
+    drivers = loadDrivers(__package__)
     historyStore = History(settingsStore.get('history_size', 100))
 
     if settingsStore.get('debug', False):
@@ -105,6 +108,7 @@ def startPlugin():
 
     logger.info('plugin (re)loaded')
     logger.info('version %s', __version__)
+    logger.info('drivers: %s', ', '.join(sorted(drivers)) or 'none found')
 
 
 def readConnections():
@@ -348,10 +352,11 @@ class ST(EventListener):
             return merged
 
         def createConnection(connectionName, config, settings, callback=None):
-            # if DB cli binary could not be found in path a FileNotFoundError is thrown
+            # unknown database type: ValueError; DB cli binary not found in path: FileNotFoundError
             try:
-                ST.conn = Connection(connectionName, config, settings=settings)
-            except FileNotFoundError as e:
+                driver = resolveDriver(config.get('type'), drivers, settings)
+                ST.conn = Connection(connectionName, config, settings=settings, driver=driver)
+            except (FileNotFoundError, ValueError) as e:
                 # use only first line of the Exception in status message
                 Window().status_message(__package__ + ": " + str(e).splitlines()[0])
                 raise e
