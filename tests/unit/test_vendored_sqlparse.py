@@ -1,4 +1,4 @@
-"""The vendored sqlparse copy: right version, private to SQLToolsAPI, imports kept relative.
+"""The vendored sqlparse copy: right version, private to plugin/, imports kept relative.
 
 See the "Vendored" section of README.md for what was changed against upstream 0.6.1.
 """
@@ -8,7 +8,7 @@ import importlib
 import pathlib
 import sys
 
-from SQLToolsAPI import sqlparse
+from plugin import sqlparse
 
 VENDORED = pathlib.Path(sqlparse.__file__).parent
 
@@ -20,7 +20,7 @@ def test_version():
 def test_not_registered_as_top_level_module():
     # other Sublime packages may ship their own `sqlparse`; ours must not clash with it
     for module in ('Completion', 'Connection', 'ParseUtils', 'Utils'):
-        importlib.import_module(f'SQLToolsAPI.{module}')
+        importlib.import_module(f'plugin.{module}')
     assert 'sqlparse' not in sys.modules
 
 

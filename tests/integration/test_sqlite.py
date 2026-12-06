@@ -8,8 +8,8 @@ import shutil
 
 import pytest
 
-from SQLToolsAPI.Connection import Connection
-from SQLToolsAPI.Drivers import resolveDriver
+from plugin.Connection import Connection
+from plugin.Drivers import resolveDriver
 
 pytestmark = pytest.mark.skipif(shutil.which('sqlite3') is None, reason='sqlite3 CLI not on PATH')
 

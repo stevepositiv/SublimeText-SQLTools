@@ -2,7 +2,7 @@
 
 import pytest
 
-from SQLToolsAPI import sqlparse
+from plugin import sqlparse
 
 
 @pytest.mark.parametrize(('sql', 'expected'), [

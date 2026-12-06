@@ -2,7 +2,7 @@
 
 import pytest
 
-from SQLToolsAPI.ParseUtils import Reference, extractTables
+from plugin.ParseUtils import Reference, extractTables
 
 
 def ref(schema, name, alias=None, is_function=False):

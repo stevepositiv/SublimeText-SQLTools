@@ -99,7 +99,7 @@ Source: https://pypi.org/project/sqlparse/0.6.1/
 **Local changes**
 
 - All `from sqlparse... import` statements rewritten to relative imports, so the
-  package works as `SQLToolsAPI.sqlparse` without touching `sys.path`.
+  package works as `plugin.sqlparse` without touching `sys.path`.
 - Removed the command-line interface (`cli.py`, `__main__.py`) and its import and
   `__all__` entry in `__init__.py`.
 
@@ -110,5 +110,5 @@ Source: https://pypi.org/project/sqlparse/0.6.1/
   top-level `sqlparse` module gets registered.
 - Upstream's own test suite (from the 0.6.1 sdist, without `test_cli.py`) passes against
   the vendored copy: 512 passed. To re-run after changing the copy, run upstream's `tests/`
-  with a `conftest.py` that registers `SQLToolsAPI.sqlparse` and its submodules in
+  with a `conftest.py` that registers `plugin.sqlparse` and its submodules in
   `sys.modules` under the name `sqlparse`.

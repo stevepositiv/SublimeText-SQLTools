@@ -7,7 +7,7 @@ In Sublime, tables/columns/functions come from the connection's "desc", "columns
 
 import pytest
 
-from SQLToolsAPI.Completion import Completion
+from plugin.Completion import Completion
 
 TABLES = ['users', 'orders', 'customer', 'public.accounts', 'dbo.Users']
 COLUMNS = [

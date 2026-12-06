@@ -22,7 +22,7 @@ package = false  # a Sublime package, not an installable Python package
 line-length = 120
 target-version = "py314"
 extend-exclude = [
-    "SQLToolsAPI/sqlparse",  # Vendored
+    "plugin/sqlparse",  # Vendored
     ".sublime",  # Sublime's own packages, for pyright
 ]
 cache-dir = ".cache/ruff"
@@ -38,11 +38,11 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# the SQLToolsAPI module cache is purged before importing it, see the top of the file
+# the plugin/ module cache is purged before importing it, see the top of the file
 "SQLTools.py" = ["E402"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["SQLToolsAPI"]
+known-first-party = ["plugin"]
 # `sublime` and `sublime_plugin` are provided by the Sublime Text plugin host
 known-third-party = ["sublime", "sublime_plugin"]
 
@@ -51,7 +51,7 @@ quote-style = "preserve"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]          # import SQLToolsAPI like the plugin does, without Sublime
+pythonpath = ["."]          # import plugin/ like SQLTools.py does, without Sublime
 cache_dir = ".cache/pytest"
 xfail_strict = true         # a fixed known bug fails its xfail test: remove the marker then
 addopts = ["-ra"]           # summary of skips/xfails at the end

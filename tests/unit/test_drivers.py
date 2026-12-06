@@ -1,9 +1,9 @@
-"""Driver definitions (resources/drivers/*.json) and how user overrides are applied."""
+"""Driver definitions (plugin/clients/*.json) and how user overrides are applied."""
 
 import pytest
 
-from SQLToolsAPI.Connection import Connection
-from SQLToolsAPI.Drivers import deepMerge, resolveDriver
+from plugin.Connection import Connection
+from plugin.Drivers import deepMerge, resolveDriver
 
 ALL_TYPES = ['firebird', 'mssql', 'mysql', 'oracle', 'pgsql', 'snowsql', 'sqlite', 'sqsh', 'vertica']
 

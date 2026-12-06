@@ -1,5 +1,6 @@
 __version__ = "v0.9.12"
 
+import json
 import logging
 import os
 import re
@@ -10,19 +11,18 @@ import sublime
 from Default.paragraph import expand_to_paragraph
 from sublime_plugin import EventListener, TextCommand, WindowCommand
 
-# Sublime only reloads top-level plugin files. Drop cached SQLToolsAPI modules so a
+# Sublime only reloads top-level plugin files. Drop cached plugin/ modules so a
 # (re)load of this file always imports current code, e.g. while developing or after
 # a Package Control upgrade without restarting Sublime.
-_API = __package__ + '.SQLToolsAPI'
+_API = __package__ + '.plugin'
 for _name in [m for m in sys.modules if m == _API or m.startswith(_API + '.')]:
     del sys.modules[_name]
 
-from .SQLTools_Settings import Settings, Storage, loadDrivers
-from .SQLToolsAPI import Utils
-from .SQLToolsAPI.Completion import Completion
-from .SQLToolsAPI.Connection import Connection
-from .SQLToolsAPI.Drivers import resolveDriver
-from .SQLToolsAPI.History import History
+from .plugin import Utils
+from .plugin.Completion import Completion
+from .plugin.Connection import Connection
+from .plugin.Drivers import resolveDriver
+from .plugin.History import History
 
 MESSAGE_RUNNING_CMD = 'Executing SQL command...'
 SYNTAX_PLAIN_TEXT = 'Packages/Text/Plain text.tmLanguage'
@@ -45,10 +45,10 @@ connectionsStore             = None
 historyStore                 = None
 drivers                      = {}
 
-# create pluggin logger
+# create plugin logger
 DEFAULT_LOG_LEVEL = logging.WARNING
 plugin_logger = logging.getLogger(__package__)
-# some plugins are not playing by the rules and configure the root loger
+# some plugins are not playing by the rules and configure the root logger
 plugin_logger.propagate = False
 if not plugin_logger.handlers:
     plugin_logger_handler = logging.StreamHandler()
@@ -57,6 +57,156 @@ if not plugin_logger.handlers:
     plugin_logger.addHandler(plugin_logger_handler)
 plugin_logger.setLevel(DEFAULT_LOG_LEVEL)
 logger = logging.getLogger(__name__)
+
+
+# #
+# # Settings and storage (to be replaced by sublime.load_settings / save_settings)
+# #
+
+# Regular expression for comments
+comment_re = re.compile(
+    r'(^)?[^\S\n]*/(?:\*(.*?)\*/[^\S\n]*|/[^\n]*)($)?',
+    re.DOTALL | re.MULTILINE
+)
+
+
+def parseJson(filename):
+    """ Parse a JSON file
+        First remove comments and then use the json module package
+        Comments look like :
+            // ...
+        or
+            /*
+            ...
+            */
+    """
+
+    with open(filename, encoding='utf-8') as f:
+        content = ''.join(f.readlines())
+
+        # Looking for comments
+        match = comment_re.search(content)
+        while match:
+            # single line comment
+            content = content[:match.start()] + content[match.end():]
+            match = comment_re.search(content)
+
+        # remove trailing commas
+        content = re.sub(r',([ \t\r\n]+)}', r'\1}', content)
+        content = re.sub(r',([ \t\r\n]+)\]', r'\1]', content)
+
+        # Return json file
+        return json.loads(content)
+
+
+def saveJson(content, filename):
+    with open(filename, mode='w', encoding='utf-8') as outfile:
+        json.dump(content, outfile,
+                  sort_keys=True, indent=2, separators=(',', ': '))
+
+
+def merge(source, destination):
+    """
+    run me with nosetests --with-doctest file.py
+
+    >>> a = { 'first' : { 'all_rows' : { 'pass' : 'dog', 'number' : '1' } } }
+    >>> b = { 'first' : { 'all_rows' : { 'fail' : 'cat', 'number' : '5' } } }
+    >>> merge(b, a) == { 'first' : { 'all_rows' : { 'pass' : 'dog', 'fail' : 'cat', 'number' : '5' } } }
+    True
+    """
+    for key, value in source.items():
+        if isinstance(value, dict):
+            # get node or create one
+            node = destination.setdefault(key, {})
+            merge(value, node)
+        else:
+            destination[key] = value
+
+    return destination
+
+
+class Storage:
+    def __init__(self, filename, default=None):
+        self.storageFile = filename
+        self.defaultFile = default
+        self.items = {}
+
+        # copy entire file, to keep comments
+        # if not os.path.isfile(filename) and default and os.path.isfile(default):
+        #     shutil.copyfile(default, filename)
+
+        self.all()
+
+    def all(self):
+        userFile = self.getFilename()
+
+        if os.path.exists(userFile):
+            self.items = parseJson(self.getFilename())
+        else:
+            self.items = {}
+
+        return merge(self.items, self.defaults())
+
+    def write(self):
+        return saveJson(self.items if isinstance(self.items, dict) else {}, self.getFilename())
+
+    def add(self, key, value):
+        if len(key) <= 0:
+            return
+
+        self.all()
+
+        if isinstance(value, str):
+            value = [value]
+
+        self.items[key] = '\n'.join(value)
+        self.write()
+
+    def delete(self, key):
+        if len(key) <= 0:
+            return
+
+        self.all()
+        self.items.pop(key)
+        self.write()
+
+    def get(self, key, default=None):
+        if len(key) <= 0:
+            return
+
+        items = self.all()
+        return items[key] if key in items else default
+
+    def getFilename(self):
+        return self.storageFile
+
+    def defaults(self):
+        if self.defaultFile and os.path.isfile(self.defaultFile):
+            return parseJson(self.defaultFile)
+        return {}
+
+
+class Settings(Storage):
+    pass
+
+
+def loadDrivers(package):
+    """The driver definitions shipped in Packages/<package>/plugin/clients/*.json.
+
+    Returns {type: definition}. Read through Sublime's resource API, so it also works
+    when the package is installed zipped (.sublime-package).
+    """
+    prefix = f'Packages/{package}/plugin/clients/'
+    drivers = {}
+    for path in sublime.find_resources('*.json'):
+        name = path[len(prefix):-len('.json')]
+        if not path.startswith(prefix) or '/' in name:
+            continue
+        try:
+            drivers[name] = sublime.decode_value(sublime.load_resource(path))
+        except Exception:
+            logger.exception('Failed to load driver %s', path)
+    return drivers
 
 
 def getSublimeUserFolder():
@@ -84,14 +234,14 @@ def startPlugin():
         settingsStore = Settings(SETTINGS_FILENAME, default=SETTINGS_FILENAME_DEFAULT)
     except Exception:
         msg = f'{__package__}: Failed to parse {SQLTOOLS_SETTINGS_FILE} file'
-        logging.exception(msg)
+        logger.exception(msg)
         Window().status_message(msg)
 
     try:
         connectionsStore = Settings(CONNECTIONS_FILENAME, default=CONNECTIONS_FILENAME_DEFAULT)
     except Exception:
         msg = f'{__package__}: Failed to parse {SQLTOOLS_CONNECTIONS_FILE} file'
-        logging.exception(msg)
+        logger.exception(msg)
         Window().status_message(msg)
 
     queriesStore = Storage(QUERIES_FILENAME, default=QUERIES_FILENAME_DEFAULT)
@@ -231,7 +381,7 @@ def getOutputPlace(syntax=None, name="SQLTools Result"):
         Window().status_message('')
 
         if not showResultOnWindow:
-            # if case this is an output pannel, show it
+            # in case this is an output panel, show it
             Window().run_command("show_panel", {"panel": "output." + name})
 
         if settingsStore.get('focus_on_result', False):
@@ -383,6 +533,7 @@ class ST(EventListener):
             if not promptKeys:
                 merged = mergeConfig(config, promptDict)
                 createConnection(connectionName, merged, settings, callback)
+                return
             key = promptKeys.pop()
             Window().show_input_panel(
                     'Connection ' + key,
@@ -476,7 +627,7 @@ class ST(EventListener):
             logger.info(f'Connection "{connectionName}" selected')
 
         menu = connectionMenuList(ST.connectionDict)
-        # show pannel with callback above
+        # show panel with callback above
         Window().show_quick_panel(menu, lambda index: onConnectionSelected(index, callback))
 
     @staticmethod
@@ -837,25 +988,23 @@ def plugin_loaded():
     try:
         from package_control import events
 
-        if events.install(__name__):
-            logger.info(f'Installed {events.install(__name__)}!')
-        elif events.post_upgrade(__name__):
-            logger.info(f'Upgraded to {events.post_upgrade(__name__)}!')
-            sublime.message_dialog(('{0} was upgraded.' +
-                                    'If you have any problem,' +
-                                    'just restart your Sublime Text.'
-                                    ).format(__name__)
-                                   )
-
+        if events.install(__package__):
+            logger.info(f'Installed {events.install(__package__)}!')
+        elif events.post_upgrade(__package__):
+            logger.info(f'Upgraded to {events.post_upgrade(__package__)}!')
+            sublime.message_dialog(f'{__package__} was upgraded. '
+                                   'If you have any problem, just restart your Sublime Text.')
+    except ImportError:
+        pass  # Package Control is not installed
     except Exception:
-        pass
+        logger.exception('Package Control events failed')
 
     startPlugin()
 
     try:
         ST.bootstrap()
     except Exception:
-        pass
+        logger.exception('Failed to set up the default connection')
 
 
 def plugin_unloaded():

@@ -1,4 +1,4 @@
-"""Shared fixtures. Tests run outside Sublime: only SQLToolsAPI (the Sublime-free core) is imported."""
+"""Shared fixtures. Tests run outside Sublime: only plugin/ (the Sublime-free core) is imported."""
 
 import json
 import pathlib
@@ -51,8 +51,8 @@ def default_settings():
 
 @pytest.fixture(scope='session')
 def drivers():
-    """The driver definitions as shipped: {type: definition} from resources/drivers/*.json."""
-    return {f.stem: load_sublime_json(f) for f in sorted((RESOURCES / 'drivers').glob('*.json'))}
+    """The driver definitions as shipped: {type: definition} from plugin/clients/*.json."""
+    return {f.stem: load_sublime_json(f) for f in sorted((REPO / 'plugin' / 'clients').glob('*.json'))}
 
 
 @pytest.fixture(scope='session')

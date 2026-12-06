@@ -2,7 +2,7 @@
 
 import pytest
 
-from SQLToolsAPI.Connection import applySafeLimit
+from plugin.Connection import applySafeLimit
 
 
 @pytest.mark.parametrize(('query', 'expected'), [

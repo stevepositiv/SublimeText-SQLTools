@@ -1,6 +1,6 @@
 """Database drivers: how SQLTools talks to each database's command line client.
 
-Each database type has a definition in resources/drivers/<type>.json: the CLI to run
+Each database type has a definition in plugin/clients/<type>.json: the CLI to run
 ("cli"), its arguments, environment variables and the named queries (completions,
 "desc table", ...). Reading those files is up to the caller (the plugin uses Sublime's
 resource API, so it works in zipped packages); this module only combines them with the
@@ -28,7 +28,7 @@ def deepMerge(base: dict, override: dict) -> dict:
 def resolveDriver(dbType: str, drivers: dict, settings) -> dict:
     """The driver definition for `dbType`, with the user's overrides applied.
 
-    drivers:  {type: definition} as loaded from resources/drivers/*.json
+    drivers:  {type: definition} as loaded from plugin/clients/*.json
     settings: SQLTools settings; "cli" {type: path} replaces the CLI,
               "cli_options" {type: {...}} is merged into the definition (see deepMerge)
     """
