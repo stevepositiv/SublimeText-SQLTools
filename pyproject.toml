@@ -23,6 +23,7 @@ line-length = 120
 target-version = "py314"
 extend-exclude = [
     "plugin/sqlparse",  # Vendored
+    "plugin/vscode_sqltools",  # Ported from vscode-sqltools, kept as copied
     ".sublime",  # Sublime's own packages, for pyright
 ]
 cache-dir = ".cache/ruff"

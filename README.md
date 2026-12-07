@@ -112,3 +112,9 @@ Source: https://pypi.org/project/sqlparse/0.6.1/
   the vendored copy: 512 passed. To re-run after changing the copy, run upstream's `tests/`
   with a `conftest.py` that registers `plugin.sqlparse` and its submodules in
   `sys.modules` under the name `sqlparse`.
+
+
+#### Ported:
+`plugin/vscode_sqltools/` - statement splitter ported from
+[vscode-sqltools](https://github.com/mtxr/vscode-sqltools) (MIT), not used yet.
+See `plugin/vscode_sqltools/README`.
