@@ -1,11 +1,13 @@
 ![SQLTools](https://github.com/mtxr/SQLTools/raw/images/icon.png?raw=true) SQLTools
 ===============
 
-> As of 12/2026, I'm trying bring some life into this Plugin again.
-> I won't be able to handle Issues and PRs for now, but if I can get to grips with this,
-> I will make both available.             Steve
->
-> Original Message from the Plugin Author:
+```
+This Fork has a fix for compatibility with Python 3.14 and an update to sqlparse.
+The project has been restructured and developement may be continued further.
+Issues and PRs can be opened, but will probably not be worked on for now.
+```
+
+*Original Message from the Plugin Author:*
 
 > Looking for maintainers! I'm currently using VSCode as my editor, so I'm not actively maintaining this project anymore.
 >
@@ -59,23 +61,32 @@ SQLTools will save you (for sure) a lot of time and help you to increase your pr
 
 ## Installing
 
-### Using Sublime Package Control
+```
+This fork is not on Package Control. `SQLTools` on Package Control is still the original
+version (v0.9.12), which this fork's changes are not part of.
 
-If you are using [Sublime Package Control](https://packagecontrol.io/packages/SQLTools), you can easily install SQLTools via the `Package Control: Install Package` menu item.
+**Requirements:** Sublime Text 4 with the Python 3.14 plugin host (tested with build 4215),
+and the command-line client of your database (`sqlite3`, `psql`, `sqlcmd`, …) on your
+`PATH`, or its full path set in the `cli` setting.
 
-1. Press <kbd>CTRL+SHIFT+p</kbd>
-2. Type *`Install Package`*
-3. Find *`SQLTools`*
-4. Wait & Done!
+1. If the original SQLTools is installed, remove it first:
+   `Package Control: Remove Package` → `SQLTools`.
+2. Find your `Packages` directory with `Preferences → Browse Packages...`.
+3. Clone this repository into it, as a folder named `SQLTools` (the name matters, the menus
+   refer to it):
+   
+   git clone https://github.com/stevepositiv/SublimeText-SQLTools.git SQLTools
+   
+4. Restart Sublime Text. To update later, `git pull` in that folder and restart.
 
-### Download Manually
+Existing settings, connections and saved queries in your `Packages/User` folder keep
+working.
 
-I strongly recommend you to use Package Control. It helps you to keep the package updated with the last version.
+Database support
+Tested:      SQLite, PostgreSQL
+Not Tested:  SQL Server, MySQL, Oracle, Vertica, Firebird, Snowflake, sqsh
 
-1. Download the latest released zip file [here](https://github.com/mtxr/SublimeText-SQLTools/releases/latest)
-2. Unzip the files and rename the folder to `SQLTools`
-3. Find your `Packages` directory using the menu item  `Preferences -> Browse Packages...`
-4. Copy the folder into your Sublime Text `Packages` directory
+```
 
 ### Using SQLTools with Mac OS X
 
