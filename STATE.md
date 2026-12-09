@@ -24,7 +24,7 @@ Notes.
 
 
 ## Roadmap
-*Optional. Coarse milestones only; the work itself lives in Now and the Implementation Candidates.*
+*Coarse milestones; the work itself lives in Now and the Implementation Candidates.*
 
 - [x] Runs on Sublime Text 4 (Python 3.14 plugin host, build 4215)
 - [x] Project foundation
